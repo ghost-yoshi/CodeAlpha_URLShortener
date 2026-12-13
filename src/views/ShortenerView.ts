@@ -56,7 +56,11 @@ export class ShortenerView {
 
   //called Method for redirecting a short url to the real one (GET /:shortCode)
   public translate = (req: Request, res: Response): void => {
-    const { shortCode } = req.params;
+    const { shortCode } = (req.params);
+    if (typeof shortCode !== 'string') {
+      res.status(400).json({ error: 'Paramètre invalide.' });
+    return;
+    }
     const originalUrl = this.db.findByCode(shortCode);
 
     // unknown url -> 404 Not Found

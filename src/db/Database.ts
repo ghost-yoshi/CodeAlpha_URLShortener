@@ -14,6 +14,9 @@ export class Database {
 
     constructor(dbPath: string = "urls.db"){
         this.db = new Sqlite(dbPath)
+    }
+
+    public init(){
         const columns = this.db.pragma('table_info(urls)') as Array< {name: string}>;
         const currentNames = columns.map((col) => col.name );
         // verify if database(.db) file is an empty file

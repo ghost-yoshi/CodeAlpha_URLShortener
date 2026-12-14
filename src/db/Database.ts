@@ -4,13 +4,14 @@ export interface UrlRow {
     id: number;
     short_code: number;
     original_url: string;
+    clicks: number;
     created_at: string;
 
 }
 
 export class Database {
     private readonly db: SqliteInstance;
-    private readonly expectedSchema = ["id", "short_code", "original_url", "created_at"];
+    private readonly expectedSchema = ["id", "short_code", "original_url", "clicks", "created_at"];
 
     constructor(dbPath: string = "urls.db"){
         this.db = new Sqlite(dbPath)
@@ -34,17 +35,26 @@ export class Database {
             this.createTable();
         }
     }
-
+    
     private createTable(): void {
         this.db.exec(`
         CREATE TABLE IF NOT EXISTS urls (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         short_code TEXT UNIQUE NOT NULL,
         original_url TEXT NOT NULL,
+        clicks INTEGER DEFAULT 0,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
       )
     `);
 
+    }
+    public incrementClicks(shotCode: string): void {
+        const statement = this.db.prepare('UPDATE urls SET clicks = clicks + 1 WHERE short_code = ?');
+        statement.run(shotCode)
+    }
+    public getAllUrls(): UrlRow[] {
+    const stmt = this.db.prepare('SELECT * FROM urls ORDER BY id DESC LIMIT 20');
+    return stmt.all() as UrlRow[];
     }
 
     // Methode for database access and manipulation

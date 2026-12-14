@@ -114,11 +114,85 @@ curl -i -X POST http://localhost:3000/api/shorten \
   -H "Content-Type: application/json" \
   -d '{"url": "https://www.codealpha.tech"}'
 ```
-
 #### Responses
 - **`201 Created`**
   ```json
   {
     "shortCode": "uEXuGw",
     "shortUrl": "http://localhost:3000/uEXuGw",
-    "originalUrl":
+    "originalUrl": "[https://www.codealpha.tech](https://www.codealpha.tech)"
+  }
+  ```
+- **`400 Bad Request`**: Missing or invalid `http`/`https` URL.
+- **`409 Conflict`**: Provided `customCode` is already in use.
+
+---
+
+### 2. List Recent Shortened URLs
+**`GET /api/urls`**
+
+#### Example (`curl`)
+```bash
+curl -i http://localhost:3000/api/urls
+```
+
+#### Response (`200 OK`)
+```json
+[
+  {
+    "id": 1,
+    "short_code": "uEXuGw",
+    "original_url": "[https://www.codealpha.tech](https://www.codealpha.tech)",
+    "clicks": 3,
+    "created_at": "2026-12-14 01:25:00"
+  }
+]
+```
+
+---
+
+### 3. Redirect to Original URL
+**`GET /:shortCode`**
+
+#### Example (`curl`)
+```bash
+curl -i http://localhost:3000/uEXuGw
+```
+
+#### Responses
+- **`302 Found`**: Redirects to `original_url` via the `Location` header and increments `clicks` by `1`.
+- **`400 Bad Request`**: Invalid route parameter.
+- **`404 Not Found`**: Short code does not exist in the database.
+
+---
+
+## Database Schema
+
+Table: **`urls`**
+
+| Column | Type | Constraints | Description |
+| :--- | :--- | :--- | :--- |
+| `id` | `INTEGER` | `PRIMARY KEY AUTOINCREMENT` | Unique row identifier |
+| `short_code` | `TEXT` | `UNIQUE NOT NULL` | Generated or custom short code |
+| `original_url` | `TEXT` | `NOT NULL` | Target HTTP/HTTPS URL |
+| `clicks` | `INTEGER` | `DEFAULT 0` | Total redirection count |
+| `created_at` | `DATETIME` | `DEFAULT CURRENT_TIMESTAMP` | Creation timestamp (UTC) |
+
+---
+
+## Recommended `.gitignore`
+
+Make sure your repository excludes generated and local files:
+
+```gitignore
+node_modules/
+dist/
+urls.db
+.env
+```
+
+---
+
+## Internship Context
+
+Built as part of the **CodeAlpha Backend Development Internship** — *Task 1: Simple URL Shortener*.

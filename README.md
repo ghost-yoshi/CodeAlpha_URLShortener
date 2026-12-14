@@ -69,7 +69,7 @@ CodeAlpha_URLShortener/
 
 ```bash
 # 1. Clone the repository
-git clone [https://github.com/](https://github.com/)ghost-yoshi/CodeAlpha_URLShortener.git
+git clone https://github.com/ghost-yoshi/CodeAlpha_URLShortener.git
 cd CodeAlpha_URLShortener
 
 # 2. Install dependencies

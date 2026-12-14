@@ -180,19 +180,6 @@ Table: **`urls`**
 
 ---
 
-## Recommended `.gitignore`
-
-Make sure your repository excludes generated and local files:
-
-```gitignore
-node_modules/
-dist/
-urls.db
-.env
-```
-
----
-
 ## Internship Context
 
 Built as part of the **CodeAlpha Backend Development Internship** — *Task 1: Simple URL Shortener*.

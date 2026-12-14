@@ -102,7 +102,7 @@ Once started, the server runs at **`http://localhost:3000`** (or the port define
 #### Request Body
 ```json
 {
-  "url": "[https://www.codealpha.tech](https://www.codealpha.tech)",
+  "url": "https://www.codealpha.tech",
   "customCode": "codealpha"
 }
 ```
@@ -112,7 +112,7 @@ Once started, the server runs at **`http://localhost:3000`** (or the port define
 ```bash
 curl -i -X POST http://localhost:3000/api/shorten \
   -H "Content-Type: application/json" \
-  -d '{"url": "[https://www.codealpha.tech](https://www.codealpha.tech)"}'
+  -d '{"url": "https://www.codealpha.tech"}'
 ```
 
 #### Responses

@@ -30,6 +30,11 @@ export class ShortenerView {
     return code;
   }
 
+  public listUrls = (_req: Request, res: Response): void => {
+    const urls = this.db.getAllUrls();
+    res.json(urls);
+  };
+
   // Method called for do a short url (POST /api/shorten)
   public createShortener = (req: Request, res: Response): void => {
     const { url } = req.body as { url?: string };

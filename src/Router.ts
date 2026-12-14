@@ -7,6 +7,7 @@ export function createShortenerRoutes(view: ShortenerView): Router {
     router.post('/api/shorten', view.createShortener);
 
     router.get('/:shortCode', view.translate);
+    router.get("/api/urls", view.listUrls)
 
     return router;
 }

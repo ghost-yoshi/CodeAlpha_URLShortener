@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>URL Shortener — CodeAlpha</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { max-width: 760px; margin: 40px auto; padding: 0 16px; background: #f8fafc; color: #0f172a; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    h1 { font-size: 1.5rem; margin: 0; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; margin-bottom: 20px; }
+    form { display: flex; flex-wrap: wrap; gap: 10px; }
+    input { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; }
+    input[name="url"] { flex: 2 1 280px; }
+    input[name="customCode"] { flex: 1 1 140px; }
+    button { padding: 10px 16px; background: #2563eb; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    button:hover { background: #1d4ed8; }
+    .secondary { background: #e2e8f0; color: #0f172a; }
+    .secondary:hover { background: #cbd5e1; }
+    .result { margin-top: 14px; padding: 12px; border-radius: 6px; background: #eff6ff; display: none; align-items: center; justify-content: space-between; gap: 10px; }
+    .error { margin-top: 12px; color: #dc2626; font-size: 0.9rem; display: none; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #e2e8f0; }
+    td.url-cell { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    a { color: #2563eb; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <h1 id="title-text">Raccourcisseur d'URL</h1>
+    <button id="lang-btn" type="button" class="secondary">EN</button>
+  </div>
+
+  <div class="card">
+    <form id="shorten-form">
+      <input id="url-input" type="url" name="url" placeholder="https://exemple.com/article-tres-long" required />
+      <input id="alias-input" type="text" name="customCode" placeholder="Alias (optionnel)" />
+      <button id="submit-btn" type="submit">Raccourcir</button>
+    </form>
+    <div id="error-box" class="error"></div>
+    <div id="result-box" class="result">
+      <a id="short-link" href="#" target="_blank" rel="noopener"></a>
+      <button id="copy-btn" type="button" class="secondary">Copier</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="header-row">
+      <strong id="recent-title">Liens récents</strong>
+      <button id="refresh-btn" type="button" class="secondary">Actualiser</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th id="th-short">Lien court</th>
+          <th id="th-orig">URL d'origine</th>
+          <th id="th-clicks">Clics</th>
+        </tr>
+      </thead>
+      <tbody id="urls-tbody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const translations = {
+      fr: {
+        title: "Raccourcisseur d'URL",
+        toggle: 'EN',
+        urlPlaceholder: 'https://exemple.com/article-tres-long',
+        aliasPlaceholder: 'Alias (optionnel)',
+        submit: 'Raccourcir',
+        copy: 'Copier',
+        copied: 'Copié !',
+        recent: 'Liens récents',
+        refresh: 'Actualiser',
+        thShort: 'Lien court',
+        thOrig: "URL d'origine",
+        thClicks: 'Clics',
+        genericError: 'Une erreur est survenue.',
+      },
+      en: {
+        title: 'URL Shortener',
+        toggle: 'FR',
+        urlPlaceholder: 'https://example.com/very-long-article',
+        aliasPlaceholder: 'Custom alias (optional)',
+        submit: 'Shorten',
+        copy: 'Copy',
+        copied: 'Copied!',
+        recent: 'Recent links',
+        refresh: 'Refresh',
+        thShort: 'Short link',
+        thOrig: 'Original URL',
+        thClicks: 'Clicks',
+        genericError: 'An error occurred.',
+      },
+    };
+
+    let currentLang = 'fr';
+
+    const form = document.getElementById('shorten-form');
+    const langBtn = document.getElementById('lang-btn');
+    const errorBox = document.getElementById('error-box');
+    const resultBox = document.getElementById('result-box');
+    const shortLink = document.getElementById('short-link');
+    const copyBtn = document.getElementById('copy-btn');
+    const refreshBtn = document.getElementById('refresh-btn');
+    const tbody = document.getElementById('urls-tbody');
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      const t = translations[lang];
+      document.documentElement.lang = lang;
+      document.getElementById('title-text').textContent = t.title;
+      langBtn.textContent = t.toggle;
+      document.getElementById('url-input').placeholder = t.urlPlaceholder;
+      document.getElementById('alias-input').placeholder = t.aliasPlaceholder;
+      document.getElementById('submit-btn').textContent = t.submit;
+      copyBtn.textContent = t.copy;
+      document.getElementById('recent-title').textContent = t.recent;
+      refreshBtn.textContent = t.refresh;
+      document.getElementById('th-short').textContent = t.thShort;
+      document.getElementById('th-orig').textContent = t.thOrig;
+      document.getElementById('th-clicks').textContent = t.thClicks;
+    }
+
+    langBtn.addEventListener('click', () => {
+      applyLanguage(currentLang === 'fr' ? 'en' : 'fr');
+    });
+
+    async function loadUrls() {
+      const res = await fetch('/api/urls');
+      const rows = await res.json();
+      tbody.innerHTML = '';
+
+      for (const row of rows) {
+        const tr = document.createElement('tr');
+
+        const tdShort = document.createElement('td');
+        const link = document.createElement('a');
+        link.href = `/${row.short_code}`;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = `/${row.short_code}`;
+        tdShort.appendChild(link);
+
+        const tdOrig = document.createElement('td');
+        tdOrig.className = 'url-cell';
+        tdOrig.title = row.original_url;
+        tdOrig.textContent = row.original_url;
+
+        const tdClicks = document.createElement('td');
+        tdClicks.textContent = String(row.clicks);
+
+        tr.append(tdShort, tdOrig, tdClicks);
+        tbody.appendChild(tr);
+      }
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorBox.style.display = 'none';
+      resultBox.style.display = 'none';
+
+      const formData = new FormData(form);
+      const payload = { url: formData.get('url') };
+      const customCode = String(formData.get('customCode') || '').trim();
+      if (customCode) payload.customCode = customCode;
+
+      const res = await fetch('/api/shorten', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        errorBox.textContent = data.error || translations[currentLang].genericError;
+        errorBox.style.display = 'block';
+        return;
+      }
+
+      shortLink.href = data.shortUrl;
+      shortLink.textContent = data.shortUrl;
+      resultBox.style.display = 'flex';
+      form.reset();
+      loadUrls();
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(shortLink.href);
+      copyBtn.textContent = translations[currentLang].copied;
+      setTimeout(() => (copyBtn.textContent = translations[currentLang].copy), 1500);
+    });
+
+    refreshBtn.addEventListener('click', loadUrls);
+    loadUrls();
+  </script>
+</body>
+</html>

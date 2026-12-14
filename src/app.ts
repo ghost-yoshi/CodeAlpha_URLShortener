@@ -21,8 +21,9 @@ export class App {
     this.db.init();
   }
 
-  private configureMiddlewares(): void {
+ private configureMiddlewares(): void {
     this.expressApp.use(express.json());
+    this.expressApp.use(express.static('public'));
   }
 
   private loadRoutes(): void {

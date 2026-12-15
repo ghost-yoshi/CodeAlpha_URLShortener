@@ -12,7 +12,7 @@ Developed as **Task 1** of the **CodeAlpha Backend Development Internship**.
 - **Custom Aliases**: Optionally specify a custom short code (`customCode`), with conflict detection.
 - **Fast Redirection (`GET /:shortCode`)**: Redirects visitors (`302 Found`) to the original URL while incrementing the click counter in real time.
 - **Recent Links API (`GET /api/urls`)**: Returns the latest shortened URLs along with their click counts and creation timestamps.
-- **Self-Healing SQLite Schema**: On startup, `Database.init()` inspects the existing table via `PRAGMA table_info(urls)` and automatically recreates it if the schema is missing or outdated.
+- **Self-Healing SQLite Schema**: On startup, `Database.init()` inspects the existing table via `PRAGMA table_info(urls)` and automatically adds missing columns without deleting existing data.
 - **Built-in Web Interface (`public/index.html`)**:
   - One-click **Copy to Clipboard**
   - Live **Recent Links** table with click counts
@@ -34,10 +34,11 @@ CodeAlpha_URLShortener/
 │   ├── views/
 │   │   └── ShortenerView.ts    # Request validation, code generation, click tracking & responses
 │   ├── Router.ts               # Express Router mapping endpoints to ShortenerView methods
-│   ├── app.ts                  # App class: initializes DB, middlewares, static files & routes
-│   └── index.ts                # Application entry point
+│   └── app.ts                  # App class: initializes DB, middlewares, static files & routes
+├── index.ts                    # Application entry point
 ├── package.json
 ├── tsconfig.json
+├── LICENSE
 └── urls.db                     # Auto-generated SQLite database (ignored in Git)
 ```
 
@@ -120,7 +121,7 @@ curl -i -X POST http://localhost:3000/api/shorten \
   {
     "shortCode": "uEXuGw",
     "shortUrl": "http://localhost:3000/uEXuGw",
-    "originalUrl": "[https://www.codealpha.tech](https://www.codealpha.tech)"
+    "originalUrl": "https://www.codealpha.tech"
   }
   ```
 - **`400 Bad Request`**: Missing or invalid `http`/`https` URL.
@@ -142,7 +143,7 @@ curl -i http://localhost:3000/api/urls
   {
     "id": 1,
     "short_code": "uEXuGw",
-    "original_url": "[https://www.codealpha.tech](https://www.codealpha.tech)",
+    "original_url": "https://www.codealpha.tech",
     "clicks": 3,
     "created_at": "2026-12-14 01:25:00"
   }
@@ -183,3 +184,7 @@ Table: **`urls`**
 ## Internship Context
 
 Built as part of the **CodeAlpha Backend Development Internship** — *Task 1: Simple URL Shortener*.
+
+## License
+
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.

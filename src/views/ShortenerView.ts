@@ -7,6 +7,10 @@ export class ShortenerView {
   private static readonly URL_PATTERN =
     /^https?:\/\/(localhost|([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,})(:\d+)?(\/.*)?$/;
 
+  private static readonly CUSTOM_CODE_PATTERN = /^[A-Za-z0-9_-]{3,32}$/;
+
+  private static readonly MAX_URL_LENGTH = 2048;
+
   constructor(private readonly db: Database) {}
 
   // aways verify if the url match standard node expression
@@ -37,7 +41,7 @@ export class ShortenerView {
 
   // Method called for do a short url (POST /api/shorten)
   public createShortener = (req: Request, res: Response): void => {
-    const { url } = req.body as { url?: string };
+    const { url, customCode } = (req.body ?? {}) as { url?: string; customCode?: string };
 
     // not url or bad url -> 400 Bad Request
     if (!url || !this.matchesUrlPattern(url)) {
@@ -47,8 +51,37 @@ export class ShortenerView {
       return;
     }
 
-    // Valid URL -> generation and save in BD ->  201
-    const shortCode = this.generateUniqueCode();
+    if (url.length > ShortenerView.MAX_URL_LENGTH) {
+      res.status(400).json({
+        error: `URL trop longue. Longueur maximale : ${ShortenerView.MAX_URL_LENGTH} caractères.`,
+      });
+      return;
+    }
+
+    let shortCode: string;
+
+    if (typeof customCode === 'string' && customCode.trim() !== '') {
+      const code = customCode.trim();
+
+      if (!ShortenerView.CUSTOM_CODE_PATTERN.test(code)) {
+        res.status(400).json({
+          error:
+            'Alias invalide. Utilisez 3 à 32 caractères : lettres, chiffres, tirets et soulignés uniquement.',
+        });
+        return;
+      }
+
+      if (this.db.existsByCode(code)) {
+        res.status(409).json({ error: 'Cet alias est déjà utilisé.' });
+        return;
+      }
+
+      shortCode = code;
+    } else {
+      shortCode = this.generateUniqueCode();
+    }
+
+    // Valid URL -> save in BD -> 201
     this.db.insertUrl(shortCode, url);
 
     const shortUrl = `${req.protocol}://${req.get('host')}/${shortCode}`;
@@ -73,6 +106,9 @@ export class ShortenerView {
       res.status(404).json({ error: 'Ce lien court n’existe pas.' });
       return;
     }
+
+    // count the click before redirecting
+    this.db.incrementClicks(shortCode);
 
     // code -> redirection HTTP 302
     res.redirect(originalUrl);

@@ -1,7 +1,7 @@
 {
   "name": "codealpha_urlshortener",
   "version": "1.0.0",
-  "description": "",
+  "description": "URL shortener built with Node.js, Express, TypeScript and SQLite",
   "main": "index.js",
   "type": "module",
   "scripts": {
@@ -9,14 +9,24 @@
     "build": "tsc",
     "start": "node dist/index.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": [
+    "url-shortener",
+    "express",
+    "typescript",
+    "sqlite"
+  ],
+  "author": "ghost-yoshi",
+  "license": "MIT",
   "devDependencies": {
     "@types/better-sqlite3": "^9.6.0",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6"
   }
 }
